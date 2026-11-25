@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main, legion-private]
+  pull_request:
+    branches: [main, legion-private]
+    types: [opened, synchronize, reopened]
+
+jobs:
+  build-and-test:
+    name: Build and Test on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: 'npm'
+      
+    - name: Install dependencies
+      run: npm i
+
+    - name: Clearing previous builds
+      run: npm run clean
+      
+    - name: Run Linter
+      run: npm run lint
+      continue-on-error: true
+
+    - name: Type Check
+      run: npx tsc --noEmit
+      continue-on-error: true
+
+    - name: Build
+      run: npm run build
+
+    - name: Run Tests
+      run: npm test
+
+  ui-tests:
+    name: Live UI in Chromium
+    runs-on: ubuntu-latest
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: 'npm'
+    - run: npm i
+    - run: npx playwright install --with-deps chromium
+    - run: npm run test:ui
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: ui-screenshots
+        path: test-dist/ui/screenshots
+

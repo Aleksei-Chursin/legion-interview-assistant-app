@@ -1,0 +1,96 @@
+# Builds the installers when a version tag (v1.7.0) is pushed and publishes them as a GitHub Release.
+# The app checks these releases for updates. The Mac build isn't notarized yet (closed beta): it's
+# signed ad-hoc, so macOS shows "unidentified developer" and Privacy & Security > Open Anyway opens it.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: The tag matches package.json
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npx tsc -p tsconfig.electron.json --noEmit
+      - run: npm test
+
+  windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npx electron-builder --win --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          if-no-files-found: error
+          path: |
+            release/*.exe
+            release/*.exe.blockmap
+            release/latest.yml
+
+  mac:
+    needs: test
+    runs-on: macos-latest
+    env:
+      LEGION_ADHOC_SIGN: "1"
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npx electron-builder --mac --publish never -c.mac.identity=null -c.mac.notarize=false -c.mac.hardenedRuntime=false
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          if-no-files-found: error
+          path: |
+            release/*.dmg
+            release/*.zip
+            release/*.blockmap
+            release/latest-mac.yml
+
+  publish:
+    needs: [windows, mac]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+      - name: Update files are there (the app needs them to find new versions)
+        run: ls -la files && test -f files/latest.yml && test -f files/latest-mac.yml
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          cat > notes.md <<NOTES
+          **For Legion members.** Log in with the email you pay for the Legion with.
+
+          - **Windows:** download \`Legion-Interview-Assistant-Setup.exe\`. If Windows says it protected your PC, click **More info**, then **Run anyway**.
+          - **Mac (Apple Silicon: M1 or newer):** \`Legion-Interview-Assistant-arm64.dmg\`. **Intel Mac:** \`Legion-Interview-Assistant-x64.dmg\`. Drag the app to Applications. The first time, macOS blocks it: open **System Settings > Privacy & Security**, scroll down and click **Open Anyway**.
+
+          Download page: https://the-legion.org/interview-assistant/download · Install help and FAQ: https://the-legion.org/interview-assistant/help
+          NOTES
+          gh release create "$GITHUB_REF_NAME" files/* --repo "$GITHUB_REPOSITORY" --title "Legion Interview Assistant $version" --notes-file notes.md

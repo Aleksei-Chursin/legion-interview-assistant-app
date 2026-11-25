@@ -1,0 +1,60 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "strict": false,
+    "outDir": "test-dist",
+    "rootDir": ".",
+    "types": [
+      "node"
+    ],
+    "baseUrl": ".",
+    "paths": {
+      "electron": [
+        "test/types/electron.d.ts"
+      ],
+      "jszip": [
+        "test/types/jszip.d.ts"
+      ]
+    }
+  },
+  "files": [
+    "electron/live/turnDetector.ts",
+    "electron/live/transcriptStore.ts",
+    "electron/live/answerClient.ts",
+    "electron/live/realtimeTranscriber.ts",
+    "electron/live/geminiTranscriber.ts",
+    "electron/live/transcriber.ts",
+    "electron/live/assistClient.ts",
+    "electron/live/chat.ts",
+    "electron/live/context.ts",
+    "electron/live/screenContext.ts",
+    "electron/live/triggers.ts",
+    "electron/live/liveHelper.ts",
+    "electron/prep/docx.ts",
+    "electron/prep/search.ts",
+    "electron/prep/prepManager.ts",
+    "electron/sessions/metrics.ts",
+    "electron/sessions/redact.ts",
+    "electron/sessions/sessionStore.ts",
+    "electron/sessions/markdown.ts",
+    "electron/secureStore.ts",
+    "electron/configRules.ts",
+    "src/lib/live/pcmWorklet.ts",
+    "electron/windowFit.ts",
+    "electron/textClean.ts",
+    "electron/solutionParse.ts",
+    "src/lib/scroll.ts",
+    "electron/shortcutConfig.ts",
+    "electron/shortcutNotes.ts",
+    "src/lib/timing.ts",
+    "electron/solveRequest.ts",
+    "src/lib/shortcutKeys.ts",
+    "electron/appearance.ts",
+    "electron/ConfigHelper.ts",
+    "electron/updateStatus.ts"
+  ]
+}
