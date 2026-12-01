@@ -58,6 +58,14 @@ Modified November 2026 for the Legion community:
   (`electron/preload.ts`, `electron/ipcHandlers.ts`, `electron/main.ts`, `electron/configRules.ts`,
   `electron/AuthHelper.ts`, `src/components/LoginScreen.tsx`, `src/index.css`).
 
+- **Version cutoff** (November 2026): every request to the server carries the app's version
+  (`x-legion-app-version`). When the server's minimum version (admin console → "Oldest app version allowed") is
+  newer than this app, the window shows a "Please update the app" screen instead of anything else: Windows starts
+  downloading the update at once and offers "Restart and update", Macs link to the download. The app checks
+  `/v1/app/version` at start and every hour, and any "update_required" answer from the server counts too
+  (`electron/appVersion.ts`, `electron/versionGate.ts`, `electron/autoUpdater.ts`, `electron/ProcessingHelper.ts`,
+  `electron/main.ts`, `electron/preload.ts`, `src/components/Update/UpdateRequiredScreen.tsx`, `src/App.tsx`).
+
 - **Ready for the closed beta** (November 2026, version 1.7.0): Settings → Account shows the member's Legion level and
   this month's AI allowance (`src/components/Settings/SettingsPanel.tsx`). Updates come from the public app repo's GitHub
   Releases: Windows downloads them in the background and installs on quit (or "Restart now"); the Mac beta isn't

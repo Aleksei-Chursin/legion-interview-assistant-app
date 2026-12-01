@@ -16,10 +16,31 @@ export interface LegionAccount {
   level?: { id: "recruit" | "legionary" | "centurion"; name: string }
   /** AI tokens this calendar month for the level. */
   allowance?: { tokens_used: number; tokens_limit: number; renews_on: string }
+  /** Legion Credits, used once the monthly allowance runs out (null: credits are off or unreachable). */
+  credits?: LegionCredits | null
+  /** The member's invite link (null: credits are off, or not a paying member). */
+  invite?: LegionInvite | null
   live?: LegionLiveInfo
   features?: Partial<Record<LegionFeature, boolean>>
   playbooks?: { id: string; name: string }[]
   limits?: Record<"deep" | "prep" | "debrief", { used: number; limit: number }>
+}
+
+export interface LegionCredits {
+  available: number
+  pending: number
+  pending_until: number | null
+  expiring_soon: number
+  expiring_at: number | null
+}
+
+export interface LegionInvite {
+  url: string
+  friend_credits: number
+  referrer_credits: number
+  hold_days: number
+  joined: number
+  pending: number
 }
 
 export type LegionFeature = "screen" | "chat" | "actions" | "deep" | "prep" | "debrief" | "debrief_share" | "playbooks"

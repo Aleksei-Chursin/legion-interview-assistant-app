@@ -63,6 +63,8 @@ interface ElectronAPI extends LegionLiveApiMethods {
   installUpdate: () => Promise<void>
   openUpdateDownload: () => Promise<{ success: boolean; error?: string }>
   onUpdateStatus: (callback: (status: import("../electron/updateStatus").UpdateStatus) => void) => () => void
+  getUpdateRequired?: () => Promise<import("../electron/appVersion").UpdateRequired | null>
+  onUpdateRequired?: (callback: (info: import("../electron/appVersion").UpdateRequired) => void) => () => void
   // Legion login
   requestLoginCode: (email: string) => Promise<{ ok: boolean; message?: string; error?: string }>
   verifyLoginCode: (email: string, code: string) => Promise<{ ok: boolean; email?: string; error?: string }>

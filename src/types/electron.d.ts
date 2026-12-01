@@ -47,6 +47,8 @@ export interface ElectronAPI extends LegionLiveApiMethods {
   installUpdate: () => Promise<void>
   openUpdateDownload: () => Promise<{ success: boolean; error?: string }>
   onUpdateStatus: (callback: (status: import("../../electron/updateStatus").UpdateStatus) => void) => () => void
+  getUpdateRequired?: () => Promise<import("../../electron/appVersion").UpdateRequired | null>
+  onUpdateRequired?: (callback: (info: import("../../electron/appVersion").UpdateRequired) => void) => () => void
 
   decrementCredits: () => Promise<void>
   setInitialCredits: (credits: number) => Promise<void>

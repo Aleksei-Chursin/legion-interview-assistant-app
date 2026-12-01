@@ -13,6 +13,8 @@ import {
 } from "./components/ui/toast"
 import { ToastContext } from "./contexts/toast"
 import { LoginScreen } from "./components/LoginScreen"
+import { UpdateRequiredScreen } from "./components/Update/UpdateRequiredScreen"
+import type { UpdateRequired } from "../electron/appVersion"
 
 // Create a React Query client
 const queryClient = new QueryClient({
@@ -42,6 +44,7 @@ function App() {
   const [isInitialized, setIsInitialized] = useState(false)
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   const [authNotice, setAuthNotice] = useState<string | null>(null)
+  const [updateRequired, setUpdateRequired] = useState<UpdateRequired | null>(null)
   // Note: Model selection is now handled via separate extraction/solution/debugging model settings
 
 
@@ -97,6 +100,12 @@ function App() {
       setAuthNotice(message)
     })
     return () => unsubscribe()
+  }, [])
+
+  // The server no longer supports this version: nothing else works until the app is updated
+  useEffect(() => {
+    window.electronAPI.getUpdateRequired?.().then((info) => info && setUpdateRequired(info)).catch(() => undefined)
+    return window.electronAPI.onUpdateRequired?.((info) => setUpdateRequired(info))
   }, [])
 
   // Initialize dropdown handler
@@ -198,7 +207,9 @@ function App() {
       <ToastProvider>
         <ToastContext.Provider value={{ showToast }}>
           <div className="relative">
-            {isInitialized ? (
+            {updateRequired ? (
+              <UpdateRequiredScreen info={updateRequired} />
+            ) : isInitialized ? (
               isLoggedIn ? (
                 <SubscribedApp
                   credits={credits}

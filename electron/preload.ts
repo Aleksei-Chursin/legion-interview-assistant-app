@@ -226,6 +226,15 @@ const electronAPI = {
   getUpdateStatus: () => ipcRenderer.invoke("update:status"),
   installUpdate: () => ipcRenderer.invoke("update:install"),
   openUpdateDownload: () => ipcRenderer.invoke("update:open-download"),
+  // This version is no longer supported (the server's minimum version): the window shows "please update".
+  getUpdateRequired: () => ipcRenderer.invoke("update:required"),
+  onUpdateRequired: (callback: (info: unknown) => void) => {
+    const subscription = (_: any, info: unknown) => callback(info)
+    ipcRenderer.on("update-required", subscription)
+    return () => {
+      ipcRenderer.removeListener("update-required", subscription)
+    }
+  },
   onUpdateStatus: (callback: (status: unknown) => void) => {
     const subscription = (_: unknown, status: unknown) => callback(status)
     ipcRenderer.on("update-status", subscription)

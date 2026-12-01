@@ -55,6 +55,7 @@
     "src/lib/shortcutKeys.ts",
     "electron/appearance.ts",
     "electron/ConfigHelper.ts",
-    "electron/updateStatus.ts"
+    "electron/updateStatus.ts",
+    "electron/appVersion.ts"
   ]
 }

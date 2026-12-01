@@ -1,7 +1,7 @@
 // The Settings window: its own window (never on top of an answer), in tabs.
 // Shortcut and look changes apply right away; everything else is saved with "Save".
 import React, { useEffect, useState } from "react"
-import type { LegionAccount, LegionProviderId } from "../../types/legion"
+import type { LegionAccount, LegionCredits, LegionInvite, LegionProviderId } from "../../types/legion"
 import { ShortcutSettings } from "./ShortcutSettings"
 import { LiveSettings, liveExtraFrom, type LiveExtra } from "./LiveSettings"
 import { AppearanceSettings } from "./AppearanceSettings"
@@ -42,6 +42,58 @@ function Allowance({ allowance }: { allowance: NonNullable<LegionAccount["allowa
       <div className="mt-1 h-1.5 overflow-hidden rounded bg-white/10" aria-hidden>
         <div className={`h-full ${share >= 1 ? "bg-red-400" : share >= 0.8 ? "bg-amber-400" : "bg-green-400"}`} style={{ width: `${Math.round(share * 100)}%` }} />
       </div>
+    </div>
+  )
+}
+
+const day = (sec: number) => new Date(sec * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" })
+
+/** Legion Credits: used once the monthly allowance runs out. */
+function Credits({ credits }: { credits: LegionCredits }) {
+  return (
+    <p className="text-white/70" data-testid="credits">
+      Legion Credits: {credits.available.toLocaleString("en-US")}
+      {credits.pending > 0 && credits.pending_until && (
+        <span className="text-white/50"> · {credits.pending.toLocaleString("en-US")} unlock {day(credits.pending_until)}</span>
+      )}
+      {credits.expiring_soon > 0 && credits.expiring_at && (
+        <span className="text-white/50"> · {credits.expiring_soon.toLocaleString("en-US")} expire {day(credits.expiring_at)}</span>
+      )}
+    </p>
+  )
+}
+
+/** The member's invite link: a friend who joins the Legion with it gets credits, and so does the member. */
+function Invite({ invite }: { invite: LegionInvite }) {
+  const [copied, setCopied] = useState(false)
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(invite.url)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      setCopied(false)
+    }
+  }
+  return (
+    <div className={`${card} space-y-2`} data-testid="invite">
+      <p className="text-sm font-medium">Invite a friend, you both get credits</p>
+      <p className="text-white/50">
+        When a friend joins the Legion with your link, they get {invite.friend_credits} Legion Credits and you get{" "}
+        {invite.referrer_credits} ({invite.hold_days} days after they pay). Credits keep the AI going once your monthly allowance runs out.
+      </p>
+      <div className="flex gap-2">
+        <input readOnly value={invite.url} onFocus={(e) => e.currentTarget.select()} className="min-w-0 flex-1 rounded border border-white/15 bg-black/30 px-2 py-1.5 text-white/90" aria-label="Your invite link" />
+        <button type="button" onClick={() => void copy()} className="rounded border border-white/15 px-3 py-1.5 hover:bg-white/10">
+          {copied ? "Copied" : "Copy link"}
+        </button>
+      </div>
+      {invite.joined > 0 && (
+        <p className="text-white/50">
+          Friends joined: {invite.joined}
+          {invite.pending > 0 ? ` · ${invite.pending} still unlocking` : ""}
+        </p>
+      )}
     </div>
   )
 }
@@ -282,6 +334,7 @@ export function SettingsPanel() {
                     {account.level && <span className="ml-2 rounded border border-white/15 px-1.5 py-0.5 text-[10px] text-white/70">{account.level.name}</span>}
                   </p>
                   {account.allowance && <Allowance allowance={account.allowance} />}
+                  {account.credits && <Credits credits={account.credits} />}
                   <p className="text-white/50">
                     Used today: {account.usage_today} / {account.daily_limit} requests
                   </p>
@@ -294,6 +347,7 @@ export function SettingsPanel() {
               Log out
             </button>
           </div>
+          {account?.invite && <Invite invite={account.invite} />}
           <div className={`${card} space-y-2`}>
             <p className="text-sm font-medium">Something slow or not working?</p>
             <p className="text-white/50">

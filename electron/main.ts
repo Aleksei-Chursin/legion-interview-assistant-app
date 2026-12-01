@@ -7,6 +7,7 @@ import { ProcessingHelper } from "./ProcessingHelper"
 import { ScreenshotHelper } from "./ScreenshotHelper"
 import { ShortcutsHelper } from "./shortcuts"
 import { initAutoUpdater } from "./autoUpdater"
+import { initVersionGate, versionGate } from "./versionGate"
 import { configHelper } from "./ConfigHelper"
 import { initAppearance, getAppearance, onAppearanceChange } from "./appearanceHelper"
 import { windowBackground } from "./appearance"
@@ -697,6 +698,10 @@ function loadEnvVariables() {
 // Initialize application
 async function initializeApp() {
   try {
+    // Before anything talks to the server: every request carries the app version, and an app the server
+    // no longer supports shows a "please update" screen.
+    initVersionGate()
+
     // Set custom cache directory to prevent permission issues
     const appDataPath = path.join(app.getPath('appData'), 'legion-interview-assistant')
     const sessionPath = path.join(appDataPath, 'session')
@@ -782,6 +787,10 @@ async function initializeApp() {
       liveHelper.stop()
       if (settingsWindow && !settingsWindow.isDestroyed()) settingsWindow.close()
       state.mainWindow?.webContents.send("auth-required", message)
+    })
+    versionGate.on("required", () => {
+      liveHelper.stop()
+      if (settingsWindow && !settingsWindow.isDestroyed()) settingsWindow.close()
     })
 
     initializeIpcHandlers({

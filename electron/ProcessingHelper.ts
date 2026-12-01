@@ -21,6 +21,8 @@ import { OpenAI } from "openai"
 import { configHelper } from "./ConfigHelper"
 import Anthropic from '@anthropic-ai/sdk';
 import { authHelper, authAwareFetch } from "./AuthHelper"
+import { APP_VERSION_HEADER } from "./appVersion"
+import { appVersion, inspectServerAnswer } from "./versionGate"
 import { apiUrl } from "./legionConfig"
 
 // Interface for Gemini API requests
@@ -102,11 +104,17 @@ export class ProcessingHelper {
     this.deps = deps
     this.screenshotHelper = deps.getScreenshotHelper()
 
+    // Our server needs the app version (old versions are asked to update).
+    this.serverAxios.interceptors.request.use((config) => {
+      config.headers.set(APP_VERSION_HEADER, appVersion());
+      return config;
+    });
     this.serverAxios.interceptors.response.use(
       (response) => response,
       (error) => {
         if (error?.response) {
           const data = error.response.data;
+          inspectServerAnswer(error.response.status, data, error.response.headers?.["x-legion-min-app-version"]);
           authHelper.inspectResponse(
             error.response.status,
             typeof data === "string" ? data : JSON.stringify(data ?? {})

@@ -1,9 +1,12 @@
 // Checks the public app repo's GitHub Releases for a newer version (see updateStatus.ts for what happens
 // on each platform). Never interrupts: nothing pops up over the overlay; Settings shows the status.
+// The one exception: when the server no longer supports this version (versionGate.ts), the window shows
+// a "please update" screen with this same status.
 import { autoUpdater } from "electron-updater"
 import { BrowserWindow, ipcMain, app } from "electron"
 import { availableStatus, installsItself, latestReleasePage, type UpdateStatus } from "./updateStatus"
 import { openInBrowser } from "./ipcHandlers"
+import { versionGate } from "./versionGate"
 
 const CHECK_EVERY_MS = 4 * 60 * 60 * 1000
 
@@ -56,4 +59,6 @@ export function initAutoUpdater(): void {
   }
   setTimeout(check, 30_000)
   setInterval(check, CHECK_EVERY_MS)
+  // This version is no longer supported: look for the update now instead of in 30 seconds or hours.
+  versionGate.on("required", check)
 }

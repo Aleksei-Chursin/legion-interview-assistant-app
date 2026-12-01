@@ -12,6 +12,7 @@ import { GearMenu } from "../../src/components/shared/GearMenu"
 import { measureContent } from "../../src/lib/measure"
 import { installAppearance } from "../../src/lib/appearance"
 import { AppearanceSettings } from "../../src/components/Settings/AppearanceSettings"
+import { UpdateRequiredScreen } from "../../src/components/Update/UpdateRequiredScreen"
 
 const view = location.hash.slice(1) || "panel"
 installScrollHelper()
@@ -68,6 +69,8 @@ createRoot(document.getElementById("root")!).render(
     <div className="w-[600px] bg-surface p-4 text-xs text-white">
       <AppearanceSettings />
     </div>
+  ) : view === "update-required" ? (
+    <UpdateRequiredScreen info={{ minVersion: "1.8.0", message: "This version of the app (1.7.0) is no longer supported. Please update to version 1.8.0 or newer to keep using it." }} />
   ) : view === "measure" ? (
     // A bar with a menu popping out below it, like the gear menu.
     <div id="measured" style={{ position: "relative", width: 300 }}>
