@@ -1,4 +1,5 @@
 // Settings → Look: colour schemes and panel transparency follow WCAG contrast rules, and old settings move over.
+import { fileURLToPath } from "node:url"
 import fs from "node:fs"
 import path from "node:path"
 import { assert, load, run, test, userData } from "../helpers.mjs"
@@ -76,7 +77,7 @@ test("style sheet: every scheme's variables, and faint text raised only by exact
 })
 
 test("tailwind.config.js themes the same colour families as appearance.ts", () => {
-  const cfg = fs.readFileSync(path.resolve(path.dirname(new URL(import.meta.url).pathname), "../../tailwind.config.js"), "utf8")
+  const cfg = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../tailwind.config.js"), "utf8")
   const list = (name) => JSON.parse(cfg.match(new RegExp(`const ${name} = (\\[[^\\]]*\\])`))[1])
   assert.deepEqual(list("FAMILIES"), [...A.FAMILIES])
   assert.deepEqual(list("SHADES"), [...A.SHADES])

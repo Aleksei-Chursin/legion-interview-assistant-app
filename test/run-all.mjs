@@ -1,10 +1,11 @@
 // Runs every app test file (each in its own process) and fails if any test fails.
 //   npm test        (builds test-dist first)
+import { fileURLToPath } from "node:url"
 import { spawnSync } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
 
-const root = path.dirname(new URL(import.meta.url).pathname)
+const root = path.dirname(fileURLToPath(import.meta.url))
 const files = [
   path.join(root, "live/run.mjs"),
   ...fs.readdirSync(path.join(root, "unit")).filter((f) => f.endsWith(".test.mjs")).sort().map((f) => path.join(root, "unit", f)),

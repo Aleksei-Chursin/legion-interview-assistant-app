@@ -1,10 +1,11 @@
 // App updates: Windows installs by itself; the Mac beta (not notarized) links to the download.
+import { fileURLToPath } from "node:url"
 import fs from "node:fs"
 import path from "node:path"
 import { assert, load, run, test } from "../helpers.mjs"
 
 const U = load("electron/updateStatus")
-const pkg = JSON.parse(fs.readFileSync(path.resolve(path.dirname(new URL(import.meta.url).pathname), "../../package.json"), "utf8"))
+const pkg = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../package.json"), "utf8"))
 
 test("Windows downloads and installs on quit; a Mac gets a download link to the release", () => {
   assert.deepEqual(U.availableStatus("win32", "1.7.1"), { state: "downloading", version: "1.7.1", percent: 0 })

@@ -97,6 +97,11 @@ async function open(hash = "panel") {
 }
 const fake = (page, fn, arg) => page.evaluate(fn, arg)
 const calls = (page, name) => page.evaluate((n) => window.__fake.callsOf(n), name)
+/** Opens the ⋮ menu on the top bar (Prep, History, Settings, Quit live there). */
+async function more(page) {
+  if ((await page.getByRole("menu", { name: "More" }).count()) === 0) await page.getByRole("button", { name: "More", exact: true }).click()
+  return page.getByRole("menu", { name: "More" })
+}
 const shot = (page, name) => page.screenshot({ path: path.join(shots, `${name}.png`), fullPage: true })
 
 const LINES = [
@@ -114,7 +119,7 @@ async function activePanel() {
 
 // ---------- tests ----------
 
-test("idle: one bar with Listen, Answer that, prep, history and quit; panel size is reported to the window", async () => {
+test("idle: one bar with Listen, Answer that, and a menu with prep, history and quit; panel size is reported to the window", async () => {
   const page = await open()
   await page.getByRole("button", { name: /^Listen Ctrl\+Alt\+T/ }).waitFor()
   // Not listening: "Answer that" answers what's on the screen.
@@ -122,9 +127,12 @@ test("idle: one bar with Listen, Answer that, prep, history and quit; panel size
   assert.equal((await calls(page, "solveScreen")).length, 1)
   assert.equal((await calls(page, "liveAnswer")).length, 0)
   assert.equal(await page.getByTestId("ticker").count(), 0, "no transcript line until it listens")
-  await page.getByRole("button", { name: "Prep" }).waitFor()
-  await page.getByRole("button", { name: "History" }).waitFor()
-  await page.getByRole("button", { name: /^Quit/ }).click()
+  assert.equal(await page.getByRole("button", { name: "Stop listening" }).count(), 0, "End shows only while listening")
+  const menu = await more(page)
+  await menu.getByRole("menuitem", { name: "Prep" }).waitFor()
+  await menu.getByRole("menuitem", { name: "History" }).waitFor()
+  await shot(page, "01b-menu")
+  await menu.getByRole("menuitem", { name: /^Quit/ }).click()
   assert.equal((await calls(page, "quitApp")).length, 1, "a visible way to quit")
   const sizes = await calls(page, "setLivePanelSize")
   assert.ok(sizes.some(([s]) => s.width > 100 && s.height > 10), JSON.stringify(sizes))
@@ -141,7 +149,7 @@ test("answer: markdown, the native-language line on its own, screen badge, style
   await card.getByText("I led the Postgres migration.").waitFor()
   assert.equal(await card.locator("strong").first().textContent(), "Short answer:")
   assert.equal((await page.getByTestId("answer-gist").textContent()).trim(), "» Я руководил миграцией на Postgres.")
-  assert.ok(!(await card.locator(".text-\\[13px\\]").textContent()).includes("Я руководил"), "summary is not repeated in the answer")
+  assert.ok(!(await page.getByTestId("answer-body").textContent()).includes("Я руководил"), "summary is not repeated in the answer")
   await card.getByText("used screen").waitFor()
   await card.getByText("Behavioral").waitFor()
   await card.getByRole("button", { name: "Suggested answer: helpful" }).click()
@@ -163,7 +171,7 @@ test("live transcript: one line with the newest words, both sides; full transcri
   )
   await ticker.getByText("Interviewer:").waitFor()
   await ticker.getByText("And how did you test the cut-over").waitFor()
-  assert.ok((await ticker.boundingBox()).height < 30, "a single line")
+  assert.ok((await ticker.boundingBox()).height < 56, "a single line (a second row of words would add another chip row)")
   await page.getByRole("button", { name: "Transcript", exact: true }).click()
   await page.getByTestId("transcript").getByText("Tell me about a migration you led.").waitFor()
   await shot(page, "02b-ticker")
@@ -271,17 +279,19 @@ test("features that are off don't show up", async () => {
   const page = await open()
   await fake(page, (s) => window.__fake.set({ ...s, features: { screen: false, chat: false, actions: false, deep: false, prep: false, debrief: false, playbooks: false } }), activeState)
   await page.getByTestId("ticker").getByText("Sure, at my last job...").waitFor()
-  for (const name of [/^Smart/, "Recap", "Prep", /Answer style/, "Type a question"]) assert.equal(await page.getByRole("button", { name }).count(), 0, String(name))
+  for (const name of [/^Smart/, "Recap", /Answer style/, "Type a question"]) assert.equal(await page.getByRole("button", { name }).count(), 0, String(name))
   assert.equal(await page.getByRole("textbox", { name: "Ask anything" }).count(), 0)
   await page.getByRole("button", { name: /^Answer that/ }).waitFor()
-  await page.getByRole("button", { name: "History" }).waitFor()
+  const menu = await more(page)
+  assert.equal(await menu.getByRole("menuitem", { name: /^Prep/ }).count(), 0, "Prep")
+  await menu.getByRole("menuitem", { name: "History" }).waitFor()
   await page.close()
 })
 
 test("prep pack: create from files and job description, check stories, use it", async () => {
   const page = await open()
   const sizeBefore = (await calls(page, "setLivePanelSize")).at(-1)[0].height
-  await page.getByRole("button", { name: "Prep" }).click()
+  await (await more(page)).getByRole("menuitem", { name: "Prep" }).click()
   const sheet = page.getByRole("dialog", { name: "Prep packs" })
   await sheet.getByText("No prep packs yet.").waitFor()
   await page.waitForFunction((h) => window.__fake.callsOf("setLivePanelSize").at(-1)[0].height > h + 100, sizeBefore)
@@ -318,7 +328,8 @@ test("prep pack: create from files and job description, check stories, use it", 
 
   await sheet.getByRole("button", { name: "← All packs" }).click()
   assert.equal(await sheet.getByRole("radio", { name: "Use Acme – Senior Backend in live answers" }).isChecked(), true)
-  await page.getByRole("button", { name: "Prep: Acme – Senior Backend" }).waitFor()
+  await (await more(page)).getByRole("menuitem", { name: "Prep: Acme – Senior Backend" }).waitFor()
+  await page.getByRole("button", { name: "More", exact: true }).click()
   await sheet.getByRole("button", { name: "Delete Acme – Senior Backend" }).click()
   await sheet.getByText("No prep packs yet.").waitFor()
   await page.keyboard.press("Escape")
@@ -329,7 +340,7 @@ test("prep pack: create from files and job description, check stories, use it", 
 test("prep pack: a server error is shown and the form is kept", async () => {
   const page = await open()
   await fake(page, () => (window.__fake.prepError = "You've made 5 prep packs today."))
-  await page.getByRole("button", { name: "Prep" }).click()
+  await (await more(page)).getByRole("menuitem", { name: "Prep" }).click()
   await page.getByRole("button", { name: "+ New prep pack" }).click()
   await page.getByRole("textbox", { name: "Job description" }).fill("Some job")
   await page.getByRole("button", { name: "Create prep pack" }).click()
@@ -365,7 +376,7 @@ function seedSessions() {
 test("history: list with scores and progress; debrief details; copy, export, share, delete", async () => {
   const page = await open()
   await fake(page, seedSessions)
-  await page.getByRole("button", { name: "History" }).click()
+  await (await more(page)).getByRole("menuitem", { name: "History" }).click()
   const sheet = page.getByRole("dialog", { name: "Interview history" })
   await sheet.getByTestId("history-list").getByText("Acme final round").waitFor()
   await sheet.getByRole("img", { name: "Average score went from 3.1 to 3.7" }).waitFor()
@@ -400,7 +411,7 @@ test("history: list with scores and progress; debrief details; copy, export, sha
 test("history: a failed debrief can be written again; no mic means no speaking feedback", async () => {
   const page = await open()
   await fake(page, seedSessions)
-  await page.getByRole("button", { name: "History" }).click()
+  await (await more(page)).getByRole("menuitem", { name: "History" }).click()
   const sheet = page.getByRole("dialog", { name: "Interview history" })
   await sheet.getByText("Globex screen").click()
   await sheet.getByRole("alert").getByText(/Limit reached/).waitFor()

@@ -24,14 +24,14 @@ export function ModeChip({ mode, playbooks, onPick }: { mode: LiveState["mode"];
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={`Answer style: ${name}${pinned ? " (fixed)" : " (automatic)"}`}
-        className="flex items-center gap-1 whitespace-nowrap rounded border border-white/10 px-1.5 py-0.5 text-[11px] text-white/70 hover:bg-white/10"
+        className="flex h-7 items-center gap-1 whitespace-nowrap rounded-xl bg-white/[0.08] px-2.5 text-[11.5px] text-white/75 ring-1 ring-inset ring-white/[0.06] hover:bg-white/15"
         title={pinned ? "Answer style is fixed. Click to change." : "Answer style is picked automatically from the question. Click to fix one."}
       >
         {pinned ? "📌" : mode.confident ? "✦" : "?"} {name}
         <span className="text-white/40">▾</span>
       </button>
       {open && (
-        <ul role="listbox" aria-label="Answer style" data-popup className="absolute right-0 top-full z-20 mt-1 w-48 rounded border border-white/10 bg-black/95 py-1 shadow-lg">
+        <ul role="listbox" aria-label="Answer style" data-popup className="absolute right-0 top-full z-20 mt-1 w-48 rounded-xl border border-white/10 bg-black/95 p-1 shadow-lg">
           <li
             role="option"
             aria-selected={!pinned}
