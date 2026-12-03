@@ -145,4 +145,10 @@ Modified November 2026 for the Legion community:
   file:// page); Markdown and LaTeX in model answers turned into plain text (`electron/textClean.ts`,
   `electron/solutionParse.ts`).
 
+- **Overlay look** (December 2026): the live overlay is restyled as rounded tiles in a translucent frame. The top bar
+  has Answer, Smart and Chat with their keys beside them, a drag handle, a button to show only the bar, a ⋮ menu
+  (Prep, History, Settings, Quit) and a red End button while listening; the transcript bar shows the newest words as
+  small chips next to a sound-level meter; answers show the question, the answer in larger text, a copy button and
+  a footer with the time and thumbs up/down (`src/components/Live/`, `test/ui/run.mjs`).
+
 The access server itself is a separate program and is not part of this repository.

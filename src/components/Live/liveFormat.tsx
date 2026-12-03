@@ -1,5 +1,6 @@
 // Small display helpers for the live panel (kept free of Electron so they can be tested in a browser).
 import React from "react"
+import { ThumbsDown, ThumbsUp } from "lucide-react"
 
 /**
  * Answers end with an optional "» ..." line: a one-sentence summary in the member's own language.
@@ -90,12 +91,23 @@ export const Key = ({ children }: { children: React.ReactNode }) => (
   <span className="rounded bg-white/10 px-1 py-0.5 text-[10px] leading-none text-white/70">{children}</span>
 )
 
+/** A shortcut's keys in one small box, like "⌘ ⇧ ↵" or "Ctrl Alt J". Nothing when the shortcut is off. */
+export const Keys = ({ parts }: { parts: string[] }) =>
+  parts.length ? (
+    <span className="flex items-center gap-1 rounded-md bg-white/10 px-1.5 py-[3px] text-[10px] font-normal leading-none text-white/60" aria-hidden="true">
+      {parts.map((k, i) => (
+        <span key={i}>{k}</span>
+      ))}
+    </span>
+  ) : null
+
 export function Spinner() {
   return <span className="inline-block h-2.5 w-2.5 animate-spin rounded-full border border-white/30 border-t-white/80" aria-label="working" />
 }
 
 /** Thumbs up/down for an answer. */
 export function Thumbs({ rating, onRate, label }: { rating?: 1 | -1; onRate: (r: 1 | -1) => void; label: string }) {
+  const btn = "rounded p-1 hover:bg-white/10 hover:text-white/80"
   return (
     <span className="flex items-center gap-0.5">
       <button
@@ -103,18 +115,18 @@ export function Thumbs({ rating, onRate, label }: { rating?: 1 | -1; onRate: (r:
         aria-label={`${label}: helpful`}
         aria-pressed={rating === 1}
         onClick={() => onRate(1)}
-        className={`rounded px-1 hover:bg-white/10 ${rating === 1 ? "text-green-300" : "text-white/40"}`}
+        className={`${btn} ${rating === 1 ? "text-green-300" : "text-white/40"}`}
       >
-        👍
+        <ThumbsUp className="h-3.5 w-3.5" strokeWidth={1.75} fill={rating === 1 ? "currentColor" : "none"} />
       </button>
       <button
         type="button"
         aria-label={`${label}: not helpful`}
         aria-pressed={rating === -1}
         onClick={() => onRate(-1)}
-        className={`rounded px-1 hover:bg-white/10 ${rating === -1 ? "text-red-300" : "text-white/40"}`}
+        className={`${btn} ${rating === -1 ? "text-red-300" : "text-white/40"}`}
       >
-        👎
+        <ThumbsDown className="h-3.5 w-3.5" strokeWidth={1.75} fill={rating === -1 ? "currentColor" : "none"} />
       </button>
     </span>
   )

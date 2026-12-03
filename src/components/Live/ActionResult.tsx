@@ -1,6 +1,7 @@
 // Recap, questions to ask, and clarifying questions, shown in one panel.
 import React from "react"
 import type { ClarifyResult, FollowupsResult, LiveState, RecapResult } from "../../types/legion"
+import { X } from "lucide-react"
 import { Spinner, Thumbs } from "./liveFormat"
 
 const TITLES = { recap: "Recap", followups: "Questions you could ask", clarify: "Clarify before you answer" }
@@ -95,11 +96,11 @@ export function ActionResult({
     )
   }
   return (
-    <div data-testid="action-result" className="space-y-1 rounded-md border border-white/10 bg-white/5 p-2.5 text-[12.5px]">
-      <div className="flex items-center gap-2 text-[10px] uppercase tracking-wide text-white/40">
-        <span>{title}</span>
-        {panel.auto && <span className="normal-case tracking-normal text-white/50">(they asked if you have questions)</span>}
-        <span className="ml-auto flex items-center gap-1 normal-case tracking-normal">
+    <div data-testid="action-result" className="space-y-1.5 rounded-xl bg-white/[0.05] px-3 py-2.5 text-[13px] leading-relaxed">
+      <div className="flex items-center gap-2 text-[12px] text-white/50">
+        <span className="font-medium">{title}</span>
+        {panel.auto && <span className="text-white/40">(they asked if you have questions)</span>}
+        <span className="ml-auto flex items-center gap-1">
           {panel.status === "done" && panel.answerId && (
             <Thumbs
               rating={rated}
@@ -110,8 +111,8 @@ export function ActionResult({
               }}
             />
           )}
-          <button type="button" aria-label={`Close ${title}`} onClick={onClose} className="rounded px-1.5 text-white/60 hover:bg-white/10">
-            ✕
+          <button type="button" aria-label={`Close ${title}`} onClick={onClose} className="rounded p-1 text-white/50 hover:bg-white/10 hover:text-white/80">
+            <X className="h-3.5 w-3.5" />
           </button>
         </span>
       </div>
