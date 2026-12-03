@@ -50,7 +50,7 @@ export function AnswerCard({
   return (
     <div data-testid={testId} className="space-y-2 rounded-xl bg-white/[0.05] px-3 py-2.5">
       <div className="flex items-start gap-2 text-[12px] text-white/50">
-        <MessageSquareText className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+        <MessageSquareText size={14} className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
         <span className="min-w-0 flex-1">{block.question || title}</span>
         {body && block.status !== "error" && (
           <button
@@ -60,7 +60,7 @@ export function AnswerCard({
             title="Copy"
             className="-mr-1 -mt-0.5 shrink-0 rounded-md bg-white/10 p-1 text-white/60 hover:bg-white/15 hover:text-white"
           >
-            {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+            {copied ? <Check size={12} className="h-3 w-3" /> : <Copy size={12} className="h-3 w-3" />}
           </button>
         )}
       </div>

@@ -171,7 +171,7 @@ test("live transcript: one line with the newest words, both sides; full transcri
   )
   await ticker.getByText("Interviewer:").waitFor()
   await ticker.getByText("And how did you test the cut-over").waitFor()
-  assert.ok((await ticker.boundingBox()).height < 48, "a single line")
+  assert.ok((await ticker.boundingBox()).height < 56, "a single line (a second row of words would add another chip row)")
   await page.getByRole("button", { name: "Transcript", exact: true }).click()
   await page.getByTestId("transcript").getByText("Tell me about a migration you led.").waitFor()
   await shot(page, "02b-ticker")

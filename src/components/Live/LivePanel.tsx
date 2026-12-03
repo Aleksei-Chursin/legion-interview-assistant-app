@@ -306,7 +306,7 @@ export const LivePanel: React.FC = () => {
     const Icon = src === "mic" ? Mic : MonitorUp
     return (
       <span key={src} className="relative flex h-8 w-8 items-center justify-center text-white/80" title={`${LABEL[src]}: ${status || "off"}`}>
-        <Icon className={icon} strokeWidth={1.75} />
+        <Icon className={icon} size={16} strokeWidth={1.75} />
         {status && (
           <span
             className={`absolute right-1 top-1 h-2 w-2 rounded-full ring-2 ring-surface ${
@@ -337,7 +337,7 @@ export const LivePanel: React.FC = () => {
               aria-label={`Listen ${keys.label("liveToggle")}`}
               title="Listen to the interviewer (call audio) and to you (microphone)"
             >
-              <Mic className={icon} strokeWidth={1.75} />
+              <Mic className={icon} size={16} strokeWidth={1.75} />
               <span>{starting ? "Starting..." : "Listen"}</span>
               <Keys parts={keys.parts("liveToggle")} />
             </button>
@@ -386,7 +386,7 @@ export const LivePanel: React.FC = () => {
           )}
           <span className="w-1" />
           <span className={`${iconTile} drag-region cursor-move`} title="Drag to move. Or use the move shortcuts." aria-hidden="true">
-            <Move className={icon} strokeWidth={1.75} />
+            <Move className={icon} size={16} strokeWidth={1.75} />
           </span>
           <button
             type="button"
@@ -396,7 +396,7 @@ export const LivePanel: React.FC = () => {
             aria-pressed={collapsed}
             title={collapsed ? "Show the transcript and answers" : "Show only this bar"}
           >
-            {collapsed ? <Maximize2 className={icon} strokeWidth={1.75} /> : <Minimize2 className={icon} strokeWidth={1.75} />}
+            {collapsed ? <Maximize2 className={icon} size={16} strokeWidth={1.75} /> : <Minimize2 className={icon} size={16} strokeWidth={1.75} />}
           </button>
           <span className="relative" ref={menuRef}>
             <button
@@ -407,7 +407,7 @@ export const LivePanel: React.FC = () => {
               aria-haspopup="menu"
               aria-expanded={menuOpen}
             >
-              <MoreVertical className={icon} strokeWidth={1.75} />
+              <MoreVertical className={icon} size={16} strokeWidth={1.75} />
             </button>
             {menuOpen && (
               <div
@@ -505,7 +505,7 @@ export const LivePanel: React.FC = () => {
                   title={transcriptOpen ? "Hide the full transcript" : "Show the full transcript"}
                   onClick={() => setTranscriptOpen(!transcriptOpen)}
                 >
-                  {transcriptOpen ? <Minimize2 className={icon} strokeWidth={1.75} /> : <Maximize2 className={icon} strokeWidth={1.75} />}
+                  {transcriptOpen ? <Minimize2 className={icon} size={16} strokeWidth={1.75} /> : <Maximize2 className={icon} size={16} strokeWidth={1.75} />}
                 </button>
               </>
             )}

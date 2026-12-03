@@ -117,7 +117,7 @@ export function Thumbs({ rating, onRate, label }: { rating?: 1 | -1; onRate: (r:
         onClick={() => onRate(1)}
         className={`${btn} ${rating === 1 ? "text-green-300" : "text-white/40"}`}
       >
-        <ThumbsUp className="h-3.5 w-3.5" strokeWidth={1.75} fill={rating === 1 ? "currentColor" : "none"} />
+        <ThumbsUp size={14} className="h-3.5 w-3.5" strokeWidth={1.75} fill={rating === 1 ? "currentColor" : "none"} />
       </button>
       <button
         type="button"
@@ -126,7 +126,7 @@ export function Thumbs({ rating, onRate, label }: { rating?: 1 | -1; onRate: (r:
         onClick={() => onRate(-1)}
         className={`${btn} ${rating === -1 ? "text-red-300" : "text-white/40"}`}
       >
-        <ThumbsDown className="h-3.5 w-3.5" strokeWidth={1.75} fill={rating === -1 ? "currentColor" : "none"} />
+        <ThumbsDown size={14} className="h-3.5 w-3.5" strokeWidth={1.75} fill={rating === -1 ? "currentColor" : "none"} />
       </button>
     </span>
   )

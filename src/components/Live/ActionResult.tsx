@@ -112,7 +112,7 @@ export function ActionResult({
             />
           )}
           <button type="button" aria-label={`Close ${title}`} onClick={onClose} className="rounded p-1 text-white/50 hover:bg-white/10 hover:text-white/80">
-            <X className="h-3.5 w-3.5" />
+            <X size={14} className="h-3.5 w-3.5" />
           </button>
         </span>
       </div>
