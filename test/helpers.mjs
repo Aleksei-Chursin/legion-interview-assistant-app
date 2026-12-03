@@ -1,5 +1,6 @@
 // Shared bits for the app's unit tests: a tiny runner, a fake "electron" module,
 // a scriptable fetch and a fake realtime socket. No Electron or network needed.
+import { fileURLToPath } from "node:url"
 import assert from "node:assert/strict"
 import { createRequire } from "node:module"
 import Module from "node:module"
@@ -25,7 +26,7 @@ Module._load = function (request, parent, isMain) {
 }
 
 const require = createRequire(import.meta.url)
-const DIST = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../test-dist")
+const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../test-dist")
 /** Loads a compiled module, e.g. load("electron/live/chat"). */
 export const load = (p) => require(path.join(DIST, `${p}.js`))
 
